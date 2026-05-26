@@ -1,0 +1,1 @@
+{"model_name": "ResNet50 Baseline", "category": "food", "accuracy": 90.0, "precision": 91.66666666666666, "recall": 90.0, "f1_score": 89.66666666666667, "class_names": ["Pizza", "Burger", "Sushi", "Pasta", "Salad", "Curry", "Sandwich", "Ramen", "Tacos", "Biryani"], "n_features": 30}

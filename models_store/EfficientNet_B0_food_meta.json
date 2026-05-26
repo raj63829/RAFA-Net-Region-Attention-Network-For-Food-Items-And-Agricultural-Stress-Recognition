@@ -1,0 +1,1 @@
+{"model_name": "EfficientNet-B0", "category": "food", "accuracy": 80.0, "precision": 83.33333333333333, "recall": 80.0, "f1_score": 79.33333333333333, "class_names": ["Pizza", "Burger", "Sushi", "Pasta", "Salad", "Curry", "Sandwich", "Ramen", "Tacos", "Biryani"], "n_features": 30}

@@ -1,0 +1,1 @@
+{"model_name": "KNN (k=5)", "category": "food", "accuracy": 75.0, "precision": 87.33333333333333, "recall": 75.0, "f1_score": 75.04761904761905, "class_names": ["Pizza", "Burger", "Sushi", "Pasta", "Salad", "Curry", "Sandwich", "Ramen", "Tacos", "Biryani"], "n_features": 30}

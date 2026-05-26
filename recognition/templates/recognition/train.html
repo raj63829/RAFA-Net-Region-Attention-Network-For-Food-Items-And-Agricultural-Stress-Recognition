@@ -1,0 +1,191 @@
+{% extends "recognition/base.html" %}
+{% block title %}RAFA-Net — Train{% endblock %}
+{% block nav_train %}active{% endblock %}
+{% block page_title %}<span>Model</span> Training{% endblock %}
+
+{% block content %}
+{% if not trained %}
+<div class="row g-3 justify-content-center">
+  <div class="col-md-7">
+    <div class="glass-card fade-in">
+      <div class="card-label" style="margin-bottom:20px">Configure Training</div>
+      <form method="post" id="train-form">
+        {% csrf_token %}
+        <div class="mb-4">
+          <div class="form-label">Dataset Category</div>
+          <select name="category" class="form-select">
+            {% for cat in categories %}
+            <option value="{{ cat }}" {% if cat == category %}selected{% endif %}>{{ cat|title }} Recognition</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-4">
+          <div class="form-label">Model Architecture</div>
+          <select name="model_name" class="form-select">
+            {% for model in model_choices %}
+            <option value="{{ model }}">{{ model }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="alert-rafa mb-4">
+          <i class="fa fa-info-circle me-2" style="color:var(--accent1)"></i>
+          Training uses scikit-learn classifiers as RAFA-Net approximations for demo. Models are saved as <code style="font-family:var(--mono); color:var(--accent4)">.pkl</code> files.
+        </div>
+        <button type="submit" class="btn-rafa w-100" id="train-btn">
+          <i class="fa fa-bolt me-2"></i> Start Training
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="glass-card fade-in-1">
+      <div class="card-label" style="margin-bottom:14px">Model Architectures</div>
+      <div style="display:flex; flex-direction:column; gap:8px; font-size:12px; color:var(--muted)">
+        <div style="padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border)">
+          <span style="color:var(--accent1); font-weight:600">RAFA-Net</span> — ResNet50 + Region Attention Block + SPP
+        </div>
+        <div style="padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border)">
+          <span style="color:var(--accent2); font-weight:600">EfficientNet-B0</span> — Compound-scaled CNN backbone
+        </div>
+        <div style="padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border)">
+          <span style="color:var(--accent3); font-weight:600">ResNet50 Baseline</span> — Standard residual network
+        </div>
+        <div style="padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border)">
+          <span style="color:var(--accent4); font-weight:600">SVM + HOG</span> — Traditional ML with hand-crafted features
+        </div>
+        <div style="padding:10px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border)">
+          <span style="color:var(--accent5); font-weight:600">KNN (k=5)</span> — k-Nearest Neighbors baseline
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% else %}
+
+<!-- Results -->
+<div class="row g-3 mb-3">
+  <div class="col-12">
+    <div class="alert-rafa fade-in" style="display:flex; align-items:center; gap:12px">
+      <span style="font-size:24px">✅</span>
+      <div>
+        <div style="font-size:14px; font-weight:600; color:var(--accent3)">Training Complete!</div>
+        <div style="font-size:12px; color:var(--muted)">{{ model_name }} trained on {{ category|title }} dataset. Model saved to <code style="font-family:var(--mono); color:var(--accent4)">models_store/</code></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Metrics Row -->
+<div class="row g-3 mb-3 fade-in-1">
+  {% with metrics=result %}
+  <div class="col-6 col-md-3">
+    <div class="glass-card" style="background:linear-gradient(135deg,rgba(0,212,255,0.08),transparent)">
+      <div class="card-label">Accuracy</div>
+      <div class="card-value">{{ metrics.accuracy|floatformat:1 }}%</div>
+      <div class="score-bar" style="margin-top:8px"><div class="score-fill" style="width:{{ metrics.accuracy }}%"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card" style="background:linear-gradient(135deg,rgba(124,58,237,0.08),transparent)">
+      <div class="card-label">Precision</div>
+      <div class="card-value" style="background:linear-gradient(135deg,var(--accent2),var(--accent1)); -webkit-background-clip:text; -webkit-text-fill-color:transparent">{{ metrics.precision|floatformat:1 }}%</div>
+      <div class="score-bar" style="margin-top:8px"><div class="score-fill" style="width:{{ metrics.precision }}%; background:linear-gradient(90deg,var(--accent2),var(--accent1))"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card" style="background:linear-gradient(135deg,rgba(16,185,129,0.08),transparent)">
+      <div class="card-label">Recall</div>
+      <div class="card-value" style="background:linear-gradient(135deg,var(--accent3),var(--accent1)); -webkit-background-clip:text; -webkit-text-fill-color:transparent">{{ metrics.recall|floatformat:1 }}%</div>
+      <div class="score-bar" style="margin-top:8px"><div class="score-fill" style="width:{{ metrics.recall }}%; background:linear-gradient(90deg,var(--accent3),var(--accent1))"></div></div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="glass-card" style="background:linear-gradient(135deg,rgba(245,158,11,0.08),transparent)">
+      <div class="card-label">F1-Score</div>
+      <div class="card-value" style="background:linear-gradient(135deg,var(--accent4),var(--accent3)); -webkit-background-clip:text; -webkit-text-fill-color:transparent">{{ metrics.f1_score|floatformat:1 }}%</div>
+      <div class="score-bar" style="margin-top:8px"><div class="score-fill" style="width:{{ metrics.f1_score }}%; background:linear-gradient(90deg,var(--accent4),var(--accent3))"></div></div>
+    </div>
+  </div>
+  {% endwith %}
+</div>
+
+<!-- Charts Row -->
+<div class="row g-3 mb-3 fade-in-2">
+  <div class="col-md-6">
+    <div class="chart-box">
+      <div class="chart-title">📊 Performance Metrics</div>
+      <img src="data:image/png;base64,{{ metrics_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="chart-box">
+      <div class="chart-title">📈 Training History (Simulated)</div>
+      <img src="data:image/png;base64,{{ training_curve }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 fade-in-3">
+  <div class="col-md-8">
+    <div class="chart-box">
+      <div class="chart-title">🔥 Confusion Matrix</div>
+      <img src="data:image/png;base64,{{ cm_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="glass-card" style="height:100%">
+      <div class="card-label" style="margin-bottom:14px">Class Report Summary</div>
+      <div style="font-size:12px; color:var(--muted); line-height:1.8; font-family:var(--mono)">
+        <div>Classes: {{ result.class_names|length }}</div>
+        <div>Train split: 80%</div>
+        <div>Test split: 20%</div>
+        <div>Avg method: weighted</div>
+      </div>
+      <hr style="border-color:var(--border); margin:16px 0">
+      <div style="display:flex; flex-direction:column; gap:8px">
+        {% for cls in result.class_names %}
+        <div style="display:flex; justify-content:space-between; font-size:12px">
+          <span style="color:var(--text)">{{ cls }}</span>
+          <span style="color:var(--accent3); font-family:var(--mono)">✓</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:20px; display:flex; gap:10px">
+  <a href="{% url 'train' %}" class="btn-rafa" style="text-decoration:none">
+    <i class="fa fa-redo me-2"></i> Train Another
+  </a>
+  <a href="{% url 'compare' %}?category={{ category }}&run=1" class="btn-outline-rafa" style="text-decoration:none">
+    <i class="fa fa-chart-bar me-2"></i> Compare All Models
+  </a>
+</div>
+{% endif %}
+
+<div id="loading-overlay" style="display:none; position:fixed; inset:0; background:rgba(6,11,20,0.85); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:16px">
+  <div class="spinner-rafa"></div>
+  <div style="font-size:14px; color:var(--accent1); font-family:var(--mono)" id="loading-text">Initializing training pipeline...</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const trainingMessages = [
+  'Initializing training pipeline...', 'Loading dataset features...',
+  'Building model architecture...', 'Training in progress...',
+  'Evaluating on test set...', 'Generating metrics & charts...'
+];
+let msgIdx = 0;
+document.getElementById('train-form') && document.getElementById('train-form').addEventListener('submit', function() {
+  const overlay = document.getElementById('loading-overlay');
+  overlay.style.display = 'flex';
+  setInterval(() => {
+    document.getElementById('loading-text').textContent = trainingMessages[msgIdx % trainingMessages.length];
+    msgIdx++;
+  }, 1500);
+});
+</script>
+{% endblock %}

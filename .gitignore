@@ -1,0 +1,22 @@
+# Git ignore for large media files
+# Video formats
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.wmv
+*.flv
+*.webm
+# Image formats (large assets)
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tiff
+*.svg
+# Optional: ignore entire media directories if present
+media/
+static/media/
+# Add any other large binary assets you wish to exclude
+*.pdf

@@ -1,0 +1,129 @@
+{% extends "recognition/base.html" %}
+{% block title %}RAFA-Net — Home{% endblock %}
+{% block nav_home %}active{% endblock %}
+{% block page_title %}<span>Dashboard</span> Overview{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="row g-3 fade-in" style="margin-bottom:28px">
+  <div class="col-md-3">
+    <div class="glass-card">
+      <div class="card-icon" style="background:rgba(0,212,255,0.1)">🍕</div>
+      <div class="card-label">Total Predictions</div>
+      <div class="card-value">{{ total_predictions }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="glass-card fade-in-1">
+      <div class="card-icon" style="background:rgba(124,58,237,0.1)">🤖</div>
+      <div class="card-label">Trained Models</div>
+      <div class="card-value">{{ trained_models.count }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="glass-card fade-in-2">
+      <div class="card-icon" style="background:rgba(16,185,129,0.1)">🌿</div>
+      <div class="card-label">Categories</div>
+      <div class="card-value">3</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="glass-card fade-in-3">
+      <div class="card-icon" style="background:rgba(245,158,11,0.1)">⚡</div>
+      <div class="card-label">Architecture</div>
+      <div class="card-value" style="font-size:16px; margin-top:4px">ResNet50+Attn</div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="glass-card" style="background: linear-gradient(135deg, rgba(0,212,255,0.08), rgba(124,58,237,0.05))">
+      <div style="font-size:32px; margin-bottom:12px">📸</div>
+      <div style="font-size:16px; font-weight:700; color:var(--accent1); margin-bottom:6px">Image Prediction</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:16px; line-height:1.6">
+        Upload an image to classify food items, plant diseases, or insect pests using trained RAFA-Net models.
+      </div>
+      <a href="{% url 'predict' %}" class="btn-rafa" style="display:inline-block; text-decoration:none; font-size:13px; padding:10px 20px">
+        <i class="fa fa-upload me-2"></i> Upload &amp; Predict
+      </a>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="glass-card fade-in-1" style="background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(0,0,0,0.05))">
+      <div style="font-size:32px; margin-bottom:12px">🏋️</div>
+      <div style="font-size:16px; font-weight:700; color:var(--accent3); margin-bottom:6px">Train a Model</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:16px; line-height:1.6">
+        Train RAFA-Net or other CNN architectures on food, plant disease, or pest datasets with full metrics.
+      </div>
+      <a href="{% url 'train' %}" class="btn-outline-rafa" style="display:inline-block; text-decoration:none; font-size:13px; border-color:var(--accent3); color:var(--accent3)">
+        <i class="fa fa-bolt me-2"></i> Start Training
+      </a>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="glass-card fade-in-2" style="background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(0,0,0,0.05))">
+      <div style="font-size:32px; margin-bottom:12px">📊</div>
+      <div style="font-size:16px; font-weight:700; color:var(--accent4); margin-bottom:6px">Compare Models</div>
+      <div style="font-size:13px; color:var(--muted); margin-bottom:16px; line-height:1.6">
+        Run all 5 model architectures and compare accuracy, F1-score, precision, recall with visual charts.
+      </div>
+      <a href="{% url 'compare' %}" class="btn-outline-rafa" style="display:inline-block; text-decoration:none; font-size:13px; border-color:var(--accent4); color:var(--accent4)">
+        <i class="fa fa-chart-bar me-2"></i> Run Comparison
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Architecture + Recent Predictions -->
+<div class="row g-3">
+  <div class="col-md-7">
+    <div class="glass-card">
+      <div class="card-label" style="margin-bottom:16px">RAFA-Net Architecture Pipeline</div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        {% for step in arch_steps %}
+        <div style="display:flex; align-items:center; gap:10px">
+          <div style="
+            width:28px; height:28px; border-radius:6px; flex-shrink:0;
+            background:rgba(0,212,255,0.12);
+            display:flex; align-items:center; justify-content:center;
+            font-size:11px; font-weight:700; color:var(--accent1); font-family:var(--mono)
+          ">{{ forloop.counter }}</div>
+          <div style="font-size:13px; color:var(--text)">{{ step }}</div>
+          {% if not forloop.last %}
+          <div style="color:var(--muted); font-size:10px; margin-left:auto">↓</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="glass-card" style="height:100%">
+      <div class="card-label" style="margin-bottom:16px">Recent Predictions</div>
+      {% if recent_predictions %}
+        <div style="display:flex; flex-direction:column; gap:8px">
+          {% for pred in recent_predictions %}
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:var(--surface); border-radius:8px; border:1px solid var(--border)">
+            <div>
+              <div style="font-size:12px; font-weight:600; color:var(--text)">{{ pred.predicted_label|truncatechars:22 }}</div>
+              <div style="font-size:10px; color:var(--muted)">{{ pred.created_at|date:"M d, H:i" }}</div>
+            </div>
+            <div style="text-align:right">
+              <span class="badge-rafa badge-{{ pred.category_type }}">{{ pred.category_type }}</span>
+              <div style="font-size:12px; font-family:var(--mono); color:var(--accent3); margin-top:2px">{{ pred.confidence|floatformat:1 }}%</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="text-align:center; color:var(--muted); padding:32px 0">
+          <div style="font-size:32px; margin-bottom:10px">🔍</div>
+          <div style="font-size:13px">No predictions yet. Upload an image to get started!</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

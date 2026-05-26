@@ -1,0 +1,1 @@
+{"model_name": "RAFA-Net (ResNet50 + Attention)", "category": "pest", "accuracy": 100.0, "precision": 100.0, "recall": 100.0, "f1_score": 100.0, "class_names": ["Aphids", "Whitefly", "Thrips", "Mites", "Caterpillar", "Beetle", "Weevil", "Leafhopper"], "n_features": 28}

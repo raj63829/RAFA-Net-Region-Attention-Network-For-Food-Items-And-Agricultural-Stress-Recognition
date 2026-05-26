@@ -1,0 +1,1 @@
+{"model_name": "SVM + HOG Features", "category": "food", "accuracy": 95.0, "precision": 96.66666666666666, "recall": 95.0, "f1_score": 94.66666666666667, "class_names": ["Pizza", "Burger", "Sushi", "Pasta", "Salad", "Curry", "Sandwich", "Ramen", "Tacos", "Biryani"], "n_features": 30}

@@ -1,0 +1,180 @@
+{% extends "recognition/base.html" %}
+{% block title %}RAFA-Net — Predict{% endblock %}
+{% block nav_predict %}active{% endblock %}
+{% block page_title %}<span>Image</span> Prediction{% endblock %}
+
+{% block content %}
+<div class="row g-3 justify-content-center">
+  <div class="col-md-7">
+    <div class="glass-card fade-in">
+      <div class="card-label" style="margin-bottom:20px">Upload Image for Classification</div>
+
+      <form method="post" action="{% url 'predict_run' %}" enctype="multipart/form-data" id="predict-form">
+        {% csrf_token %}
+
+        <!-- Category Selection -->
+        <div class="mb-4">
+          <div class="form-label">Select Recognition Category</div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px">
+            <label style="cursor:pointer">
+              <input type="radio" name="category" value="food" style="display:none" id="cat-food" checked>
+              <div class="cat-card" data-cat="food" style="
+                padding:16px 10px; border-radius:12px; text-align:center;
+                border:2px solid var(--accent1); background:rgba(0,212,255,0.07);
+                transition:all 0.2s;
+              ">
+                <div style="font-size:28px; margin-bottom:6px">🍕</div>
+                <div style="font-size:13px; font-weight:600; color:var(--accent1)">Food Item</div>
+                <div style="font-size:10px; color:var(--muted)">100 classes</div>
+              </div>
+            </label>
+            <label style="cursor:pointer">
+              <input type="radio" name="category" value="plant" style="display:none" id="cat-plant">
+              <div class="cat-card" data-cat="plant" style="
+                padding:16px 10px; border-radius:12px; text-align:center;
+                border:2px solid var(--border); background:transparent;
+                transition:all 0.2s;
+              ">
+                <div style="font-size:28px; margin-bottom:6px">🌿</div>
+                <div style="font-size:13px; font-weight:600; color:var(--muted)">Plant Disease</div>
+                <div style="font-size:10px; color:var(--muted)">17 classes</div>
+              </div>
+            </label>
+            <label style="cursor:pointer">
+              <input type="radio" name="category" value="pest" style="display:none" id="cat-pest">
+              <div class="cat-card" data-cat="pest" style="
+                padding:16px 10px; border-radius:12px; text-align:center;
+                border:2px solid var(--border); background:transparent;
+                transition:all 0.2s;
+              ">
+                <div style="font-size:28px; margin-bottom:6px">🦗</div>
+                <div style="font-size:13px; font-weight:600; color:var(--muted)">Insect Pest</div>
+                <div style="font-size:10px; color:var(--muted)">102 classes</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Upload Zone -->
+        <div class="mb-4">
+          <div class="form-label">Upload Image</div>
+          <div class="upload-zone" id="drop-zone" onclick="document.getElementById('img-input').click()">
+            <div id="upload-preview" style="display:none; margin-bottom:16px">
+              <img id="preview-img" style="max-height:180px; border-radius:10px; max-width:100%">
+            </div>
+            <div id="upload-placeholder">
+              <div class="upload-icon"><i class="fa fa-cloud-upload-alt"></i></div>
+              <div style="font-size:15px; font-weight:600; margin-bottom:6px">Drop image here or click to browse</div>
+              <div style="font-size:12px; color:var(--muted)">Supported: JPG, PNG, JPEG · Max 10MB</div>
+            </div>
+          </div>
+          <input type="file" id="img-input" name="image" accept="image/*" style="display:none" required>
+        </div>
+
+        <button type="submit" class="btn-rafa w-100" id="submit-btn">
+          <i class="fa fa-brain me-2"></i> Run RAFA-Net Prediction
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="glass-card fade-in-1">
+      <div class="card-label" style="margin-bottom:16px">How It Works</div>
+      <div style="display:flex; flex-direction:column; gap:12px">
+        {% for step in how_it_works_steps %}
+        <div style="display:flex; gap:10px; align-items:flex-start">
+          <div style="
+            min-width:22px; height:22px; border-radius:50%;
+            background:linear-gradient(135deg,var(--accent1),var(--accent2));
+            display:flex; align-items:center; justify-content:center;
+            font-size:11px; font-weight:700; color:white; flex-shrink:0; margin-top:1px
+          ">{{ forloop.counter }}</div>
+          <div style="font-size:13px; color:var(--muted); line-height:1.5">{{ step }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="glass-card fade-in-2" style="margin-top:16px">
+      <div class="card-label" style="margin-bottom:12px">Supported Datasets</div>
+      <div style="display:flex; flex-direction:column; gap:8px">
+        <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--surface); border-radius:8px">
+          <span style="font-size:12px">🍕 UECFOOD100</span>
+          <span class="badge-rafa badge-food">100 classes</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--surface); border-radius:8px">
+          <span style="font-size:12px">🌿 PlantDoc</span>
+          <span class="badge-rafa badge-plant">17 classes</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; padding:8px 12px; background:var(--surface); border-radius:8px">
+          <span style="font-size:12px">🦗 IP102</span>
+          <span class="badge-rafa badge-pest">102 classes</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="loading-overlay" style="display:none; position:fixed; inset:0; background:rgba(6,11,20,0.85); z-index:9999; display:none; align-items:center; justify-content:center; flex-direction:column; gap:16px">
+  <div class="spinner-rafa"></div>
+  <div style="font-size:14px; color:var(--accent1); font-family:var(--mono)">Running RAFA-Net inference...</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Category selection
+document.querySelectorAll('input[name="category"]').forEach(radio => {
+  radio.addEventListener('change', function() {
+    document.querySelectorAll('.cat-card').forEach(card => {
+      card.style.borderColor = 'var(--border)';
+      card.style.background = 'transparent';
+      card.querySelector('div:nth-child(2)').style.color = 'var(--muted)';
+    });
+    const card = document.querySelector(`.cat-card[data-cat="${this.value}"]`);
+    const colors = {food: 'var(--accent1)', plant: 'var(--accent3)', pest: 'var(--accent4)'};
+    const bgs = {food: 'rgba(0,212,255,0.07)', plant: 'rgba(16,185,129,0.07)', pest: 'rgba(245,158,11,0.07)'};
+    card.style.borderColor = colors[this.value];
+    card.style.background = bgs[this.value];
+    card.querySelector('div:nth-child(2)').style.color = colors[this.value];
+  });
+});
+
+// File upload
+const input = document.getElementById('img-input');
+const dropZone = document.getElementById('drop-zone');
+
+input.addEventListener('change', function() {
+  if (this.files[0]) showPreview(this.files[0]);
+});
+
+['dragover', 'dragleave', 'drop'].forEach(evt => {
+  dropZone.addEventListener(evt, function(e) {
+    e.preventDefault();
+    if (evt === 'dragover') this.classList.add('dragover');
+    else this.classList.remove('dragover');
+    if (evt === 'drop' && e.dataTransfer.files[0]) {
+      input.files = e.dataTransfer.files;
+      showPreview(e.dataTransfer.files[0]);
+    }
+  });
+});
+
+function showPreview(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-img').src = e.target.result;
+    document.getElementById('upload-preview').style.display = 'block';
+    document.getElementById('upload-placeholder').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// Loading on submit
+document.getElementById('predict-form').addEventListener('submit', function() {
+  const overlay = document.getElementById('loading-overlay');
+  overlay.style.display = 'flex';
+});
+</script>
+{% endblock %}

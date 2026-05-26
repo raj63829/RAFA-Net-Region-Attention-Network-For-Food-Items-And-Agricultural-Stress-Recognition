@@ -1,0 +1,165 @@
+{% extends "recognition/base.html" %}
+{% block title %}RAFA-Net — Compare Models{% endblock %}
+{% block nav_compare %}active{% endblock %}
+{% block page_title %}<span>Model</span> Comparison{% endblock %}
+
+{% block content %}
+{% if not done %}
+<div class="row g-3 justify-content-center">
+  <div class="col-md-6">
+    <div class="glass-card fade-in">
+      <div class="card-label" style="margin-bottom:20px">Run Model Comparison</div>
+      <div class="mb-4">
+        <div class="form-label">Select Dataset Category</div>
+        <div class="cat-tabs">
+          {% for cat in categories %}
+          <a href="{% url 'compare' %}?category={{ cat }}" class="cat-tab {% if cat == category %}active{% endif %}">
+            {% if cat == 'food' %}🍕{% elif cat == 'plant' %}🌿{% else %}🦗{% endif %} {{ cat|title }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="alert-rafa mb-4">
+        <i class="fa fa-info-circle me-2" style="color:var(--accent1)"></i>
+        This will train <strong>5 model architectures</strong> on the <strong>{{ category|title }}</strong> dataset and generate comparative visualizations including accuracy bar charts, multi-metric comparison, radar chart, and confusion matrix.
+      </div>
+      <a href="{% url 'compare' %}?category={{ category }}&run=1" class="btn-rafa" style="display:block; text-decoration:none; text-align:center" id="run-btn">
+        <i class="fa fa-play me-2"></i> Run All 5 Models
+      </a>
+    </div>
+  </div>
+  {% if db_models %}
+  <div class="col-md-5">
+    <div class="glass-card fade-in-1">
+      <div class="card-label" style="margin-bottom:14px">Previously Trained ({{ category|title }})</div>
+      <table class="rafa-table">
+        <thead><tr>
+          <th>Model</th><th>Accuracy</th><th>F1</th>
+        </tr></thead>
+        <tbody>
+          {% for m in db_models %}
+          <tr>
+            <td style="font-size:12px">{{ m.name|truncatechars:22 }}</td>
+            <td style="font-family:var(--mono); color:var(--accent1)">{{ m.accuracy|floatformat:1 }}%</td>
+            <td style="font-family:var(--mono); color:var(--accent3)">{{ m.f1_score|floatformat:1 }}%</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% else %}
+
+<!-- Category selector -->
+<div class="cat-tabs fade-in" style="margin-bottom:20px">
+  {% for cat in categories %}
+  <a href="{% url 'compare' %}?category={{ cat }}&run=1" class="cat-tab {% if cat == category %}active{% endif %}">
+    {% if cat == 'food' %}🍕{% elif cat == 'plant' %}🌿{% else %}🦗{% endif %} {{ cat|title }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Best model highlight -->
+<div class="glass-card fade-in" style="background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(124,58,237,0.06)); margin-bottom:20px">
+  <div style="display:flex; align-items:center; gap:16px">
+    <div style="font-size:36px">🏆</div>
+    <div>
+      <div style="font-size:12px; color:var(--muted); font-family:var(--mono)">BEST PERFORMING MODEL</div>
+      <div style="font-size:20px; font-weight:700; color:var(--accent1)">{{ best_model }}</div>
+      <div style="font-size:13px; color:var(--muted)">Highest accuracy on {{ category|title }} dataset</div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary Table -->
+<div class="glass-card fade-in-1 mb-3">
+  <div class="card-label" style="margin-bottom:16px">Performance Summary — All Models</div>
+  <table class="rafa-table">
+    <thead><tr>
+      <th>Rank</th><th>Model</th>
+      <th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th>
+    </tr></thead>
+    <tbody>
+      {% for m in summary %}
+      <tr {% if forloop.first %}style="outline:1px solid rgba(0,212,255,0.2)"{% endif %}>
+        <td>
+          {% if forloop.first %}<span style="color:var(--accent4); font-size:16px">🥇</span>
+          {% elif forloop.counter == 2 %}<span style="color:var(--muted); font-size:14px">🥈</span>
+          {% elif forloop.counter == 3 %}<span style="color:var(--accent4); font-size:13px">🥉</span>
+          {% else %}#{{ forloop.counter }}{% endif %}
+        </td>
+        <td style="font-size:12px; max-width:160px">{{ m.name }}</td>
+        <td style="font-family:var(--mono); color:var(--accent1)">{{ m.accuracy|floatformat:1 }}%</td>
+        <td style="font-family:var(--mono); color:var(--accent2)">{{ m.precision|floatformat:1 }}%</td>
+        <td style="font-family:var(--mono); color:var(--accent3)">{{ m.recall|floatformat:1 }}%</td>
+        <td style="font-family:var(--mono); color:var(--accent4)">{{ m.f1_score|floatformat:1 }}%</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Charts Grid -->
+<div class="row g-3">
+  <div class="col-md-6 fade-in-2">
+    <div class="chart-box">
+      <div class="chart-title">📊 Accuracy Comparison</div>
+      <img src="data:image/png;base64,{{ acc_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-md-6 fade-in-2">
+    <div class="chart-box">
+      <div class="chart-title">📊 F1-Score Comparison</div>
+      <img src="data:image/png;base64,{{ f1_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-12 fade-in-3">
+    <div class="chart-box">
+      <div class="chart-title">📊 Multi-Metric Comparison (All Models × All Metrics)</div>
+      <img src="data:image/png;base64,{{ multi_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-md-5 fade-in-3">
+    <div class="chart-box">
+      <div class="chart-title">🕸️ Radar Chart — Performance Profile</div>
+      <img src="data:image/png;base64,{{ radar_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-md-4 fade-in-4">
+    <div class="chart-box">
+      <div class="chart-title">🥧 Class Distribution</div>
+      <img src="data:image/png;base64,{{ pie_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+  <div class="col-md-3 fade-in-4">
+    <div class="chart-box" style="height:calc(100% - 0px)">
+      <div class="chart-title">🔥 Best Model Confusion Matrix</div>
+      <img src="data:image/png;base64,{{ cm_chart }}" style="width:100%; border-radius:8px">
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div id="loading-overlay" style="display:none; position:fixed; inset:0; background:rgba(6,11,20,0.92); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:16px">
+  <div class="spinner-rafa"></div>
+  <div style="font-size:15px; color:var(--accent1); font-family:var(--mono)" id="loading-text">Training Model 1/5...</div>
+  <div style="font-size:12px; color:var(--muted)">Training 5 architectures. This may take ~30 seconds.</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('run-btn') && document.getElementById('run-btn').addEventListener('click', function(e) {
+  document.getElementById('loading-overlay').style.display = 'flex';
+  const msgs = ['Training RAFA-Net...','Training EfficientNet...','Training ResNet50...','Training SVM...','Training KNN...','Generating charts...'];
+  let i = 0;
+  setInterval(() => { document.getElementById('loading-text').textContent = msgs[i++ % msgs.length]; }, 2500);
+});
+// Also trigger on page load if URL has run=1
+if (window.location.search.includes('run=1') && !document.querySelector('.fade-in-4')) {
+  document.getElementById('loading-overlay').style.display = 'flex';
+}
+</script>
+{% endblock %}

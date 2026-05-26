@@ -1,0 +1,95 @@
+{% extends "recognition/base.html" %}
+{% block title %}RAFA-Net — History{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block page_title %}<span>Prediction</span> History{% endblock %}
+
+{% block content %}
+<!-- Stats Row -->
+<div class="row g-3 mb-4 fade-in">
+  <div class="col-md-3">
+    <div class="glass-card">
+      <div class="card-label">Total Predictions</div>
+      <div class="card-value">{{ total_predictions }}</div>
+    </div>
+  </div>
+  {% for cat, count in cat_counts.items %}
+  <div class="col-md-3">
+    <div class="glass-card">
+      <div class="card-label">{{ cat|title }}</div>
+      <div class="card-value" style="font-size:28px">{{ count }}</div>
+      <span class="badge-rafa badge-{{ cat }}">{{ cat }}</span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Trained Models Table -->
+{% if trained_models %}
+<div class="glass-card fade-in-1 mb-3">
+  <div class="card-label" style="margin-bottom:16px">Trained Models</div>
+  <table class="rafa-table">
+    <thead><tr>
+      <th>Model</th><th>Category</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>Trained</th>
+    </tr></thead>
+    <tbody>
+      {% for m in trained_models %}
+      <tr>
+        <td style="font-size:12px; color:var(--accent1)">{{ m.name }}</td>
+        <td><span class="badge-rafa badge-{{ m.category }}">{{ m.category }}</span></td>
+        <td style="font-family:var(--mono); color:var(--accent1)">{{ m.accuracy|floatformat:1 }}%</td>
+        <td style="font-family:var(--mono); color:var(--accent2)">{{ m.precision|floatformat:1 }}%</td>
+        <td style="font-family:var(--mono); color:var(--accent3)">{{ m.recall|floatformat:1 }}%</td>
+        <td style="font-family:var(--mono); color:var(--accent4)">{{ m.f1_score|floatformat:1 }}%</td>
+        <td style="font-size:11px; color:var(--muted)">{{ m.created_at|date:"M d, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<!-- Predictions Table -->
+<div class="glass-card fade-in-2">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+    <div class="card-label">Recent Predictions</div>
+    <a href="{% url 'predict' %}" class="btn-rafa" style="text-decoration:none; font-size:12px; padding:8px 16px">
+      <i class="fa fa-plus me-1"></i> New Prediction
+    </a>
+  </div>
+  {% if all_predictions %}
+  <table class="rafa-table">
+    <thead><tr>
+      <th>ID</th><th>Image</th><th>Category</th><th>Prediction</th>
+      <th>Confidence</th><th>Model</th><th>Date</th>
+    </tr></thead>
+    <tbody>
+      {% for pred in all_predictions %}
+      <tr>
+        <td style="font-family:var(--mono); color:var(--muted); font-size:11px">#{{ pred.id }}</td>
+        <td>
+          {% if pred.image %}
+          <img src="{{ pred.image.url }}" style="width:36px; height:36px; border-radius:6px; object-fit:cover">
+          {% else %}<span style="color:var(--muted); font-size:12px">N/A</span>{% endif %}
+        </td>
+        <td><span class="badge-rafa badge-{{ pred.category_type }}">{{ pred.category_type }}</span></td>
+        <td style="font-size:13px; font-weight:500">{{ pred.predicted_label }}</td>
+        <td>
+          <div style="display:flex; align-items:center; gap:8px">
+            <span style="font-family:var(--mono); font-size:12px; color:var(--accent3)">{{ pred.confidence|floatformat:1 }}%</span>
+            <div style="width:50px" class="score-bar"><div class="score-fill" style="width:{{ pred.confidence }}%"></div></div>
+          </div>
+        </td>
+        <td style="font-size:11px; color:var(--accent1)">{{ pred.model_used|truncatechars:18 }}</td>
+        <td style="font-size:11px; color:var(--muted)">{{ pred.created_at|date:"M d, H:i" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align:center; color:var(--muted); padding:40px">
+    <div style="font-size:36px; margin-bottom:12px">🔍</div>
+    <div>No predictions yet. <a href="{% url 'predict' %}" style="color:var(--accent1)">Upload an image</a> to get started.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
